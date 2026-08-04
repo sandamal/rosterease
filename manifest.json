@@ -1,0 +1,17 @@
+{
+  "name": "RosterEase",
+  "short_name": "RosterEase",
+  "description": "Bank Teller Roster Management",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f9fc",
+  "theme_color": "#007acc",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
