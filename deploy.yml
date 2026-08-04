@@ -1,0 +1,50 @@
+name: Deploy PWA to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx expo export --platform web
+
+      - name: Fix paths for GitHub Pages
+        run: |
+          sed -i 's|href="/|href="|g' dist/index.html
+          sed -i 's|src="/|src="|g' dist/index.html
+          cp .github/workflows/404.html dist/404.html
+          cp .github/workflows/manifest.json dist/manifest.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
